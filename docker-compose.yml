@@ -1,0 +1,16 @@
+services:
+  test:
+    build:
+      context: .
+    working_dir: /app
+    command: pytest -q
+
+  dev:
+    build:
+      context: .
+    working_dir: /app
+    stdin_open: true
+    tty: true
+    volumes:
+      - .:/app
+    command: sh

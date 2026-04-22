@@ -1,0 +1,52 @@
+---
+- name: Deploy sysaudit
+  hosts: all
+  become: true
+  vars:
+    sysaudit_dir: /opt/sysaudit
+    snapshot_schedule: "0 6 * * *"  # daily at 06:00
+
+  tasks:
+    - name: Ensure Python 3 is installed
+      apt:
+        name: python3
+        state: present
+      when: ansible_os_family == "Debian"
+
+    - name: Create sysaudit directory
+      file:
+        path: "{{ sysaudit_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Copy scripts
+      copy:
+        src: "../scripts/{{ item }}"
+        dest: "{{ sysaudit_dir }}/{{ item }}"
+        mode: "0755"
+      loop:
+        - collect.sh
+        - snapshot.py
+        - diff.py
+
+    - name: Create snapshots directory
+      file:
+        path: "{{ sysaudit_dir }}/snapshots"
+        state: directory
+        mode: "0755"
+
+    - name: Schedule daily snapshot via cron
+      cron:
+        name: "sysaudit daily snapshot"
+        minute: "0"
+        hour: "6"
+        job: "cd {{ sysaudit_dir }} && ./collect.sh | python3 snapshot.py"
+        user: root
+
+    - name: Run initial snapshot
+      shell: "cd {{ sysaudit_dir }} && ./collect.sh | python3 snapshot.py"
+      register: initial_snapshot
+
+    - name: Show initial snapshot result
+      debug:
+        msg: "{{ initial_snapshot.stdout }}"
