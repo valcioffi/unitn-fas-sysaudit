@@ -13,4 +13,8 @@ services:
     tty: true
     volumes:
       - .:/app
+      - type: tmpfs
+        target: /tmp
+        tmpfs:
+          size: 500m
     command: sh

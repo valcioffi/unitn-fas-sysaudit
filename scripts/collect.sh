@@ -59,9 +59,9 @@ awk -F: '($3 >= 1000 || $3 == 0) {print $1"\t"$3"\t"$6"\t"$7}' /etc/passwd
 
 separator "ports"
 if command -v ss &>/dev/null; then
-    ss -tlnp 2>/dev/null | tail -n +2 | awk '{print $4"\t"$6}'
+    ss -tln 2>/dev/null | tail -n +2 | awk '{print $4}'
 elif command -v netstat &>/dev/null; then
-    netstat -tlnp 2>/dev/null | tail -n +3 | awk '{print $4"\t"$7}'
+    netstat -tln 2>/dev/null | tail -n +3 | awk '{print $4}'
 fi
 
 separator "config_hashes"
