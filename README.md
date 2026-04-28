@@ -57,7 +57,8 @@ provision/
   inventory.ini   inventory di esempio
 tests/
   test_diff.py    unit test sulla logica di diff
-snapshots/        gitignored
+  test_snapsht.py unit test sulla generazione degli snapshot
+snapshots/        cartella per salvataggio snapshot (gitignored)
 ```
 
 ## Requisiti
